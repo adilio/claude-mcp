@@ -1,0 +1,32 @@
+# Reference pre-commit framework config for Wiz CLI local hooks.
+# Copy to your repository root (or host the scripts in a central internal
+# wiz-hooks repo and reference it by rev tag).
+#
+# Install once per clone:
+#   pip install pre-commit
+#   pre-commit install
+#
+# Optional: target a dedicated narrow Block CI/CD policy for local hooks:
+#   export WIZ_HOOK_POLICY="Local Hook - Block"
+
+default_install_hook_types: [pre-commit, pre-push]
+
+repos:
+  - repo: local
+    hooks:
+      - id: wiz-precommit
+        name: Wiz Code scan (staged files)
+        entry: examples/git-hooks/wiz-precommit.sh
+        language: script
+        pass_filenames: false
+        stages: [pre-commit]
+        verbose: true
+
+      - id: wiz-prepush
+        name: Wiz Code scan (full repo)
+        entry: examples/git-hooks/wiz-prepush.sh
+        language: script
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+        verbose: true

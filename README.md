@@ -21,6 +21,7 @@ files in this repo after you confirm.
 | `.claude/skills/wiz-verify-fix` | Verify a fix across local `wizcli` before/after scans, PR CI/CD scans, and post-deploy Wiz status. |
 | `.claude/skills/wizos-migrate` | Migrate Dockerfiles to WizOS hardened base images. |
 | `sample-app/` | A small **synthetic** app with planted findings (lodash CVEs, Terraform misconfigs, Dockerfile) to scan and fix. See [sample-app/README.md](sample-app/README.md). |
+| `examples/git-hooks/` | Opt-in reference `wizcli` `pre-commit` / `pre-push` hook scripts (not active during the workshop). See [examples/git-hooks/README.md](examples/git-hooks/README.md). |
 
 The five repo-workflow skills are adapted for Claude Code from Wiz's official
 coding-agent plugin ([wiz-sec-public/wiz-codex-plugin](https://github.com/wiz-sec-public/wiz-codex-plugin),
@@ -57,14 +58,16 @@ Install these on your Windows laptop:
 - [ ] Turn on **Wiz MCP**: Settings > AI Features & Tokens. It's set per
       tenant; turning it on in a Tenant Manager doesn't cover member tenants.
 - [ ] Every attendee has a Wiz user that can see issues and cloud inventory.
-      A read-only role is enough, and best.
+      A read-only role is best for Wiz MCP; if attendees use
+      `wizcli auth --use-device-code`, their role also needs
+      `create:security_scans` (included in Wiz's built-in **Developer** role).
 - [ ] `wizcli` sign-in: create a **Wiz CLI deployment** (Settings > Deployments)
       and share how attendees authenticate, **or** confirm attendees can use
       `wizcli auth --use-device-code` (needs the Wiz Code add-on).
 - [ ] If attendees are on a member tenant, send the tenant ID; `.mcp.json`
       then needs `https://mcp.app.wiz.io/tenant/<TENANT_ID>?toolset=core`.
-- [ ] Corporate network: allow `mcp.app.wiz.io`, `downloads.wiz.io`, and your
-      Wiz login pages.
+- [ ] Corporate network: allow `mcp.app.wiz.io`, `downloads.wiz.io`,
+      `*.app.wiz.io` (for `wizcli` auth/API/results), and your Wiz login pages.
 
 ## Connect (10 minutes)
 
@@ -213,6 +216,16 @@ connected to Wiz** to unlock full connected-repo Green Agent remediation
 | Windows SmartScreen or Defender blocks `wizcli.exe` | Right-click `wizcli.exe` > Properties > **Unblock**, or choose "More info" > "Run anyway" if your policy allows. If IT policy blocks it, use the facilitator's screen for use case 4. |
 | Corporate proxy: downloads, sign-in, or scans time out | Set the proxy for the session before starting `claude`: `$env:HTTPS_PROXY = 'http://proxy.example:8080'`. A TLS-inspecting proxy may need its root certificate trusted. Ask IT for the right values. |
 | `wizcli` exit code 3 | `wizcli` isn't signed in. Run `wizcli auth --use-device-code` again. |
+
+## Appendix: local `wizcli` Git hooks (reference)
+
+Not used during the workshop — included as a future-state reference for teams
+wanting deterministic local checks across **Windows** (Git Bash) and **macOS**
+(complementing Wiz IDE Extension on save, Wiz Dev Companion on macOS, and PR
+scanning as the authoritative gate). See
+[examples/git-hooks/README.md](examples/git-hooks/README.md) for opt-in
+`wiz-precommit.sh` (staged index blobs), `wiz-prepush.sh` (full repo), and a
+`.pre-commit-config.yaml` template.
 
 ## Appendix: service-account sign-in
 

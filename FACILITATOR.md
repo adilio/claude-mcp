@@ -22,7 +22,8 @@ Tenant:
 - [ ] `wizcli` auth works for an attendee-level user: either a Wiz CLI
       deployment (Settings > Deployments) with a plan for handing out
       credentials, or `wizcli auth --use-device-code` (needs the Wiz Code
-      add-on). Test the one you'll use.
+      add-on and `create:security_scans`, included in the built-in **Developer**
+      role). Test the one you'll use.
 - [ ] Decide whether you want SAST in use case 4. On the dev tenant, `wizcli`
       returned **no SAST results** for `sample-app` (see "Known scan results").
       If the workshop tenant has Wiz Code SAST, check that the command injection
@@ -46,7 +47,7 @@ Laptop (yours, and ideally one Windows test machine):
 | 0:25 | Use case 2: exposure & blast radius (8 min) | `wiz-code-to-cloud`. Ask attendees to click one Explorer link into the console and note the workload identity / effective-permissions blast radius path. |
 | 0:33 | Use case 3: rapid CVE impact (7 min) | `wiz-threat-impact`. Checks both the live Wiz tenant and the local `sample-app/` checkout for `CVE-2021-23337` (or a live CVE/advisory the room picks). Nice bridge from cloud to local code. |
 | 0:40 | Use case 4: local scan, fix & verify (13 min) | `wiz-remediate` + `wiz-verify-fix`. `--no-publish` keeps scans local; two `lodash` findings (one per service) + Terraform IaC criticals; explain SAST if missing. Say no when Claude offers to commit; show `git diff`, then `git checkout -- sample-app`. |
-| 0:53 | Wrap-up, WizOS bonus & Q&A (7 min) | Optionally demo `wizos-migrate` on `sample-app/services/api/Dockerfile`. Highlight dropping `.mcp.json` + `.claude/skills/` into connected customer repos, service accounts for automation (README appendix), and MCP activity in Settings > Audit Log (`Wiz-MCP-Server/remote`). |
+| 0:53 | Wrap-up, WizOS bonus & Q&A (7 min) | Optionally demo `wizos-migrate` on `sample-app/services/api/Dockerfile`. Highlight dropping `.mcp.json` + `.claude/skills/` into connected customer repos, opt-in `examples/git-hooks/` for Windows/macOS local hooks later, service accounts for automation (README appendix), and MCP activity in Settings > Audit Log (`Wiz-MCP-Server/remote`). |
 
 ## Known scan results (dev tenant, wizcli v1.88.0, macOS)
 
