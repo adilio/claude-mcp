@@ -1,0 +1,3 @@
+# Keep shell scripts LF on Windows checkouts; CRLF breaks them in Git Bash.
+* text=auto
+*.sh text eol=lf

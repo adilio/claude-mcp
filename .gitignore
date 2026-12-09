@@ -1,0 +1,20 @@
+# Local Wiz credentials (service-account appendix). Never commit.
+.env.wiz
+.env.wiz.*
+!.env.wiz.example
+
+# Runtime state and scan output written by the skills and wizcli
+.wiz-agent/
+wizcli-*.json
+*.sarif
+scan-results/
+
+# sample-app dependencies, if you run its tests
+node_modules/
+
+# Personal Claude Code settings
+.claude/settings.local.json
+
+# OS clutter
+Thumbs.db
+.DS_Store

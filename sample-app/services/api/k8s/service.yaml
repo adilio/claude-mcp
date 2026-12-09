@@ -1,0 +1,14 @@
+# SYNTHETIC workshop sample app with planted security findings. Not a real product; never deploy it.
+apiVersion: v1
+kind: Service
+metadata:
+  name: synthetic-demo-api
+  labels:
+    app: synthetic-demo-api
+spec:
+  type: LoadBalancer
+  selector:
+    app: synthetic-demo-api
+  ports:
+    - port: 80
+      targetPort: 8080

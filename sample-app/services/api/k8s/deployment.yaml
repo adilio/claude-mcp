@@ -1,0 +1,23 @@
+# SYNTHETIC workshop sample app with planted security findings. Not a real product; never deploy it.
+# The image ref is a placeholder; nothing here is meant to be deployed.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: synthetic-demo-api
+  labels:
+    app: synthetic-demo-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: synthetic-demo-api
+  template:
+    metadata:
+      labels:
+        app: synthetic-demo-api
+    spec:
+      containers:
+        - name: api
+          image: registry.example.invalid/synthetic-demo-api:0.0.0
+          ports:
+            - containerPort: 8080
