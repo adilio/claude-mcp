@@ -2,7 +2,7 @@
   "mcpServers": {
     "wiz": {
       "type": "http",
-      "url": "https://mcp.app.wiz.io"
+      "url": "https://mcp.app.wiz.io/?toolset=core"
     }
   }
 }

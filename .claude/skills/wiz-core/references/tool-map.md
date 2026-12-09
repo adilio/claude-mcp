@@ -22,34 +22,38 @@ discovery: never call a name from this file unless the server listed it or
 
 | Purpose | Needed by | Documented tools | Scopes |
 | --- | --- | --- | --- |
-| Issues and toxic combinations | fix-findings (rank 2) | `list_issues`, `get_issue`, `list_issues_grouped`, `list_service_issues` | `read:issues`, `read:threat_issues` |
-| Vulnerability findings (SCA, container) | fix-findings | `list_vulnerability_findings`, `get_vulnerability_finding`, `list_vulnerability_findings_grouped` | `read:vulnerabilities` |
+| Issues and toxic combinations | triage-issues, fix-findings | `list_issues`, `get_issue`, `get_issue_evidence_records` (gateway), `get_issue_security_graph`, `get_issue_assignee_suggestions`, `get_issue_resolution_evidence`, `list_issues_grouped`, `list_service_issues` | `read:issues`, `read:threat_issues`, `read:comments` (required by `get_issue` for `commentThread`, or `read:all`) |
+| Vulnerability findings (SCA, container) | triage-issues, fix-findings, threat-impact | `list_vulnerability_findings`, `get_vulnerability_finding`, `list_vulnerability_findings_grouped`, `list_sbom`, `list_package_dependencies`, `vulnerability_finding_triage_skill` | `read:vulnerabilities`, `read:sbom_artifacts` |
 | IaC findings | fix-findings | `list_iac_findings`, `get_iac_finding`, `list_iac_findings_grouped` | `read:iac_configuration_finding` |
 | Cloud configuration findings | exposure context | `list_cloud_configurations_findings` | `read:cloud_configuration_finding` |
 | SAST findings | fix-findings | `list_sast_findings`, `get_sast_finding` | `read:sast_findings` |
 | Secret findings | fix-findings | `list_secret_findings`, `get_secret_finding`, `get_secret_finding_related_issues` | `read:secret_instances` |
+| Data findings | code-to-cloud | `list_data_findings`, `get_data_finding` | `read:data_findings` |
 | Mixed findings | fallback | `list_findings` | `read:vulnerabilities`, `read:secret_instances`, `read:data_findings`, `read:cloud_configuration`, `read:host_configuration` |
-| wizcli scan results (Code & Build Scans) | optional | `list_cicd_scans`, `get_cicd_scan`, `get_cicd_scan_vulnerabilities` | `read:security_scans` |
-| Repositories and code-to-cloud mapping | fix-findings (correlation) | `list_code_repositories`, `list_source_mappings`, `get_code_owner`; `get_resource_code_to_cloud_pipeline` and `get_issue_security_graph` appear in Wiz skills, not the catalog | `read:repositories`, `read:resources`, `read:code_to_cloud_pipeline` |
-| Resources and exposure | fix-findings (rank 2) | `list_cloud_resources`, `get_cloud_resource`, `get_network_exposure`, `list_network_exposure`, `list_container_images`, `list_container_image_execution_context` | `read:resources`, `read:network_exposure` |
-| Graph | exposure, toxic combinations | `graph_search`; `execute_graph_query` and `get_graph_entity_raw_data` appear in Wiz skills, not the catalog | `read:resources` |
-| Advisories, KEV, exploits | fix-findings (rank 3) | `get_vulnerability_catalog`, `list_advisories`, `get_advisory`, `get_threat_center_item`, `list_threat_advisory_items` | `read:vulnerabilities`, `read:threats` |
+| wizcli / CI/CD scan results | verify-fix | `list_cicd_scans`, `get_cicd_scan`, `get_cicd_scan_vulnerabilities`, `list_ci_pipelines` | `read:security_scans` |
+| Repositories and code-to-cloud mapping | code-to-cloud, remediate, fix-findings | `list_code_repositories`, `list_source_mappings`, `get_code_owner`, `get_image_dockerfile`, `get_container_image_layers`, `get_issue_security_graph`, `code_to_cloud_attack_path_skill` | `read:repositories`, `read:resources`, `read:code_to_cloud_pipeline` |
+| Resources, exposure and identities | code-to-cloud, triage-issues | `list_cloud_resources`, `get_cloud_resource`, `get_network_exposure`, `list_network_exposure`, `list_container_images`, `get_container_image`, `list_entitlements`, `get_entitlement`, `list_excessive_access_findings`, `get_excessive_access_finding`, `list_identity_access_findings`, `list_principals`, `get_principal` | `read:resources`, `read:network_exposure`, `read:iam_settings` |
+| Graph | exposure, toxic combinations | `graph_search`, `execute_graph_query`, `get_graph_entity_raw_data` | `read:resources` |
+| Advisories, KEV, exploits | threat-impact, fix-findings | `get_vulnerability_catalog`, `list_advisories`, `get_advisory`, `get_threat_center_item`, `list_threat_advisory_items`, `list_threat_actors`, `threat_advisory_impact_skill`, `supply_chain_attack_impact_assessment_skill` | `read:vulnerabilities`, `read:threats` |
 | Ignore rules | don't refix accepted risk | `list_ignore_rules` | `read:ignore_rules` |
 | Projects (scope) | wiz-core | `list_projects`, `get_project` | `read:projects` |
-| Wiz AI remediation | optional | `get_green_agent_analysis`, `get_issue_remediation_strategies`, `get_vulnerability_ai_description`; skill "Remediation with Green Agent" | `read:issues`, `read:threat_issues`, `read:vulnerabilities` |
+| Wiz Green Agent & AI remediation | triage-issues, remediate, wizos-migrate | `get_green_agent_analysis`, `get_issue_remediation_strategies`, `get_issue_remediation_options`, `get_vulnerability_ai_description`, `remediation_skill`, `migrate_wizos_image_skill` | `read:issues`, `read:threat_issues`, `read:vulnerabilities`, `read:resources` |
 | Docs lookup | optional | `documentation_search`, `wiz_docs_knowledge_base`, `dev_documentation_search`, `win_api_reference_fetch` | none listed |
-| Gateway | always in default mode | `discover`, `execute` | per inner operation |
+| Gateway | bare URL only | `discover`, `execute` | per inner operation |
 
 Not for advisories: `list_threats` and `get_threat` are threat-detection
 issues (SecOps), not Threat Center advisories.
 
-Least-privilege scope set for a service account running wiz-fix-findings:
-`read:issues`, `read:threat_issues`, `read:vulnerabilities`,
+Least-privilege scope set for a service account running the workshop skills:
+`read:issues`, `read:threat_issues`, `read:comments`, `read:vulnerabilities`,
 `read:iac_configuration_finding`, `read:cloud_configuration_finding`,
-`read:sast_findings`, `read:secret_instances`, `read:repositories`,
-`read:resources`, `read:code_to_cloud_pipeline`, `read:network_exposure`,
-`read:threats`, `read:ignore_rules`, `read:projects`. Add `read:security_scans` for the
-Code & Build Scans tools. (Derived from the catalog; verify on a live tenant.)
+`read:sast_findings`, `read:secret_instances`, `read:data_findings`,
+`read:repositories`, `read:resources`, `read:code_to_cloud_pipeline`,
+`read:network_exposure`, `read:threats`, `read:ignore_rules`, `read:projects`,
+`read:sbom_artifacts`, `read:security_scans`. (Verified live: `get_issue`
+requires `read:comments` or `read:all` for `commentThread`, and
+`get_issue_remediation_strategies` requires both `read:vulnerabilities` and
+`read:resources`.)
 
 ## Write Operations
 

@@ -8,14 +8,17 @@ Tenant:
 
 - [ ] Wiz MCP toggle is on (Settings > AI Features & Tokens) for the tenant
       attendees will use. If it's a member tenant, the Tenant Manager toggle
-      doesn't cover it, and `.mcp.json` needs `/tenant/<TENANT_ID>`.
+      doesn't cover it, and `.mcp.json` needs `/tenant/<TENANT_ID>?toolset=core`.
 - [ ] Every attendee has a Wiz user with a **read-only role**. With OAuth,
-      Claude acts with the user's full role, and the consent screen requests
-      `create:penetration_test_findings` alongside `read:all` (Wiz asks for it
-      on every MCP sign-in). A read-only role makes that permission inert.
-- [ ] The tenant has at least five open critical issues and some
-      internet-exposed resources, so use cases 1 and 2 show something.
-      Run both prompts yourself on an attendee-level account.
+      Claude acts with the user's full role. Remind attendees to approve only
+      `read:all` and leave optional permissions (like
+      `create:penetration_test_findings`) unticked on the consent screen; a
+      read-only role and `?toolset=core` add defense in depth.
+- [ ] The tenant has at least five open critical issues (ideally at least one
+      with a **Green Agent remediation plan**, check via
+      `has_code_remediation=true`) and some internet-exposed resources, so use
+      cases 1 and 2 show rich output. Run both prompts yourself on an
+      attendee-level account.
 - [ ] wizcli auth works for an attendee-level user: either a Wiz CLI
       deployment (Settings > Deployments) with a plan for handing out
       credentials, or `wizcli auth --use-device-code` (needs the Wiz Code
@@ -39,13 +42,13 @@ Laptop (yours, and ideally one Windows test machine):
 
 | Time | Block | Notes |
 | --- | --- | --- |
-| 0:00 | Intro (5 min) | What MCP is, what wizcli is, why read-only. Show the repo tree: it's five things (`.mcp.json`, `CLAUDE.md`, two skills, `sample-app`). |
-| 0:05 | Connect (10 min) | Clone, `claude`, `/mcp`, browser sign-in, `wizcli auth`. Address the `create:penetration_test_findings` line on the consent screen before someone asks: Wiz requests it on every MCP sign-in, the role caps it, and Claude is told to stay read-only. Walk the room; this is where most problems show up. |
-| 0:15 | Use case 1: top issues (8 min) | Point out `discover` then `execute`, and that every issue has an ID and console link. |
-| 0:23 | Use case 2: exposure (8 min) | Ask attendees to follow one link into the console. |
-| 0:31 | Use case 3: wizcli scan (10 min) | `--no-publish`: scan stays local. Two lodash findings, one per service. IaC criticals. Explain SAST if missing. |
-| 0:41 | Use case 4: fix and rescan (12 min) | Claude asks before changing files and before committing: say no to the commit. Show `git diff`, then `git checkout -- sample-app`. |
-| 0:53 | Wrap-up and Q&A (7 min) | Service accounts for automation (README appendix), least-privilege `read:*` scopes, MCP activity in Settings > Audit Log (user agent `Wiz-MCP-Server/remote`). |
+| 0:00 | Intro (5 min) | What MCP is (`?toolset=core`), what wizcli is, why read-only. Show the repo tree: `.mcp.json`, `CLAUDE.md`, `.claude/skills/` (including Green Agent triage + Wiz's official repo skills), and `sample-app`. |
+| 0:05 | Connect (10 min) | Clone, `claude`, `/mcp`, browser sign-in, `wizcli auth`. Tell the room to leave optional consent-screen permissions (like `create:penetration_test_findings`) unticked — only `read:all` is needed. Walk the room; this is where most problems show up. |
+| 0:15 | Use case 1: actionable issues & Green Agent (10 min) | Point out that Claude doesn't stop at a title list: it calls `get_green_agent_analysis` (and fallback remediation/graph tools) to produce direct Wiz Issue + Explorer resource links, root cause, and step-by-step fix/rollback plans. If the top 5 lack Green Agent yet, run the follow-up prompt so the room sees a full Green Agent plan live. |
+| 0:25 | Use case 2: exposure & blast radius (8 min) | Ask attendees to click one Explorer link into the console and note the workload identity / blast radius path. |
+| 0:33 | Use case 3: wizcli scan (10 min) | `--no-publish`: scan stays local. Two lodash findings, one per service. IaC criticals. Explain SAST if missing. |
+| 0:43 | Use case 4: fix and rescan (11 min) | Claude asks before changing files and before committing: say no to the commit. Show `git diff`, then `git checkout -- sample-app`. |
+| 0:54 | Wrap-up and Q&A (6 min) | Point out the five take-home Wiz skills (`wiz-remediate`, `wiz-code-to-cloud`, `wiz-threat-impact`, `wiz-verify-fix`, `wizos-migrate`) they can drop into real repos, service accounts for automation (README appendix), and MCP activity in Settings > Audit Log (`Wiz-MCP-Server/remote`). |
 
 ## Known scan results (dev tenant, wizcli v1.88.0, macOS)
 
@@ -71,13 +74,11 @@ verdict WARN_BY_POLICY:
   Claude to prefer the `.sh` scripts. The `.sh` scan script was run on macOS
   only, not on Windows Git Bash.
 - The wizcli PowerShell install snippet in README.md hasn't been run on
-  Windows. The download URL was checked (HTTP 200), but docs.wiz.io couldn't
-  be read while preparing, so compare it with the Wiz CLI install page.
-
-- The issue-link pattern in `wiz-core` and `CLAUDE.md` comes from a real
-  console URL with its `?filters=` part removed. Click one generated link to
-  confirm it opens the issue. Links for resources and findings aren't
-  confirmed, so use case 2 may show IDs only.
+  Windows yet (the download URL `wizcli-windows-amd64.exe` is now confirmed
+  against Wiz's official *Set Up Wiz CLI for Local Scans* docs).
+- All three Wiz console link patterns in `CLAUDE.md` and `wiz-core` (Issue,
+  Issue + Entity drawer, and standalone Explorer Entity) are click-tested on a
+  commercial tenant and open directly.
 
 ## Fallback plan
 

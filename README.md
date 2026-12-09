@@ -11,10 +11,12 @@ files in this repo.
 
 | Path | What |
 | --- | --- |
-| `.mcp.json` | Connects Claude Code to the Wiz MCP Server (`https://mcp.app.wiz.io`), signing in with your own Wiz login (OAuth). No secrets. |
-| `CLAUDE.md` | Rules Claude follows here: read-only Wiz, discover tools first, always give IDs and links. |
-| `.claude/skills/wiz-core` | How Claude should use the Wiz MCP Server. |
-| `.claude/skills/wiz-fix-findings` | Scan with wizcli, rank the findings, fix them, rescan. |
+| `.mcp.json` | Connects Claude Code to the Wiz MCP Server (`https://mcp.app.wiz.io/?toolset=core`), signing in with your own Wiz login (OAuth). No secrets. |
+| `CLAUDE.md` | Rules Claude follows here: read-only Wiz, actionable issue detail with Green Agent plans, direct Wiz and source links. |
+| `.claude/skills/wiz-core` | How Claude uses the Wiz MCP Server, console links, scopes, and read-only rules. |
+| `.claude/skills/wiz-triage-issues` | Actionable tenant-wide issue triage with attack paths, direct links, and **Green Agent remediation plans**. |
+| `.claude/skills/wiz-fix-findings` | Local `wizcli` scan, rank, fix, and rescan (used on `sample-app/`). |
+| `.claude/skills/wiz-*` | Five official Wiz skills adapted from [wiz-codex-plugin](https://github.com/wiz-sec-public/wiz-codex-plugin) (`wiz-remediate`, `wiz-code-to-cloud`, `wiz-threat-impact`, `wiz-verify-fix`, `wizos-migrate`). |
 | `sample-app/` | A small **synthetic** app with planted findings to scan and fix. See [sample-app/README.md](sample-app/README.md). |
 
 ## Before the workshop (attendees)
@@ -25,10 +27,10 @@ Install these on your Windows laptop:
    its shell commands through Git Bash, which comes with it.
 2. **Claude Code for Windows**: follow <https://code.claude.com/docs/en/setup>.
    In PowerShell, check with `claude --version`.
-3. **wizcli for Windows** (64-bit). The current download is
-   <https://downloads.wiz.io/v1/wizcli/latest/wizcli-windows-amd64.exe>; your
-   Wiz docs (Wiz CLI > Install) have the official steps. One way to install it
-   in PowerShell:
+3. **wizcli for Windows** (64-bit). Official download URL from Wiz Docs
+   (*Set Up Wiz CLI for Local Scans*):
+   <https://downloads.wiz.io/v1/wizcli/latest/wizcli-windows-amd64.exe>.
+   To install it in PowerShell:
 
    ```powershell
    $dir = "$env:LOCALAPPDATA\wizcli"
@@ -53,7 +55,7 @@ Install these on your Windows laptop:
       and share how attendees authenticate, **or** confirm attendees can use
       `wizcli auth --use-device-code` (needs the Wiz Code add-on).
 - [ ] If attendees are on a member tenant, send the tenant ID; `.mcp.json`
-      then needs `https://mcp.app.wiz.io/tenant/<TENANT_ID>`.
+      then needs `https://mcp.app.wiz.io/tenant/<TENANT_ID>?toolset=core`.
 - [ ] Corporate network: allow `mcp.app.wiz.io`, `downloads.wiz.io` and your
       Wiz login pages.
 
@@ -77,37 +79,49 @@ claude
 OAuth means you act as yourself, with your own Wiz role. No keys are stored on
 your laptop.
 
-The Wiz consent screen asks for `read:all` and also
-`create:penetration_test_findings`. Wiz requests that second permission for
-every MCP sign-in; it's for importing pentest reports, and this workshop never
-uses it. What you can actually do is capped by your Wiz role, and `CLAUDE.md`
-tells Claude to make read-only calls only.
+On the Wiz consent screen, this workshop needs only **`read:all`**. Leave any
+optional permissions (such as `create:penetration_test_findings`) **unticked**.
+The `?toolset=core` endpoint exposes read-only tools only, what you can see is
+capped by your Wiz role, and `CLAUDE.md` tells Claude to stay read-only.
 
 ## Use cases
 
 Paste each prompt into Claude Code. Claude may ask to run commands or call Wiz
 tools; read the request, then approve.
 
-### 1. Wiz MCP: top issues
+### 1. Wiz MCP: actionable issues & Green Agent remediation plans
 
 ```text
-What are my top 5 critical open Wiz issues? Include IDs and links.
+Triage my top 5 critical open Wiz issues. For each one, include direct Wiz issue and resource links, why it matters, and the Green Agent remediation plan (or Wiz's remediation steps and exact fix commands if Green Agent hasn't analyzed it yet).
 ```
 
-**Good result:** up to five issues, each with its name, severity, status
-(open), the affected resource, the Wiz issue ID and a console link. You'll see
-Claude call `discover` first, then `execute`. If there are fewer than five
-critical issues, it says so rather than padding the list.
+**Good result:** a priority summary table followed by an actionable card for
+each issue — not just issue titles. Each card includes the Wiz Issue ID and
+direct console link, the affected resource with a direct Wiz Explorer link
+(plus cloud account and region), why it matters (exact CVEs/exploits, Red Agent
+findings, or attack path), and either the **Green Agent verdict and recommended
+remediation plan** (target repo/file URLs, exact steps, verification, and
+rollback) or Wiz's structured remediation steps and owner suggestions if Green
+Agent hasn't analyzed that issue yet.
 
-### 2. Wiz MCP: internet exposure
+If none of the top 5 have a Green Agent plan yet, run this follow-up to see a
+live Green Agent code-to-cloud plan:
 
 ```text
-Which of my cloud resources are exposed to the internet? Show the 5 most important, with resource type, cloud account, Wiz ID and console link, and say why each one matters.
+Find an open critical or high Wiz issue that has a Green Agent remediation plan, and walk me through the attack path, exact target files or commands, and rollback steps.
 ```
 
-**Good result:** a short table of exposed resources with IDs (links where
-Claude can build them), and a line on why each one matters (for example an open port, or a known
-vulnerability). If your role can't see something, Claude says so instead of
+### 2. Wiz MCP: internet exposure & blast radius
+
+```text
+Which of my cloud resources are exposed to the internet? Show the 5 most important, with resource type, cloud account, Wiz ID and Explorer link, exposure path, and what an attacker could reach.
+```
+
+**Good result:** a prioritized list of exposed resources with direct Wiz
+Explorer links (and links to any open Wiz issues on them), the entry
+point/port/source range, and why each one matters (for example open ports,
+exploitable CVEs, or the workload identity's effective permissions and
+reachable data). If your role can't see something, Claude says so instead of
 guessing.
 
 ### 3. wizcli: scan the sample app
@@ -153,6 +167,21 @@ To reset afterwards:
 git checkout -- sample-app
 ```
 
+## Bonus: official Wiz skills for your own repos
+
+This repo also includes five skills adapted from Wiz's official coding-agent
+plugin ([wiz-sec-public/wiz-codex-plugin](https://github.com/wiz-sec-public/wiz-codex-plugin),
+Apache-2.0 — see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)). Copy
+`.mcp.json` and `.claude/skills/` into any repo connected to Wiz to use them:
+
+| Skill | Try prompting |
+| --- | --- |
+| `wiz-remediate` | `Use wiz-remediate to pull this repo's open Wiz issues with Green Agent plans and walk me through fixing the top one.` |
+| `wiz-code-to-cloud` | `Use wiz-code-to-cloud to show what this repo deploys, what's internet-exposed, and what its workload identity can reach.` |
+| `wiz-threat-impact` | `Use wiz-threat-impact to check if this repo or our cloud workloads are affected by <CVE or advisory>.` |
+| `wiz-verify-fix` | `Use wiz-verify-fix to verify whether our fix closed Wiz issue <ISSUE_ID>.` |
+| `wizos-migrate` | `Use wizos-migrate to check if our Dockerfile can migrate to a WizOS hardened base image.` |
+
 ## Troubleshooting
 
 | Problem | Fix |
@@ -189,7 +218,7 @@ For headless or unattended use instead of OAuth. Not needed in the room.
      "mcpServers": {
        "wiz": {
          "type": "http",
-         "url": "https://mcp.app.wiz.io",
+         "url": "https://mcp.app.wiz.io/?toolset=core",
          "headers": {
            "Wiz-Client-Id": "${WIZ_MCP_CLIENT_ID}",
            "Wiz-Client-Secret": "${WIZ_MCP_CLIENT_SECRET}",

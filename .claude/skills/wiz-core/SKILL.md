@@ -19,9 +19,12 @@ live tenant. The live server is always the authority.
 - Setup (docs): a tenant admin turns on the **Wiz MCP** toggle at Settings >
   AI Features & Tokens (per tenant; a Tenant Manager's toggle doesn't cover
   member tenants). Wiz MCP is not offered on Wiz for Gov.
-- Endpoint (docs): `https://mcp.app.wiz.io`. A member tenant uses
-  `https://mcp.app.wiz.io/tenant/<TENANT_ID>`, one server entry per tenant;
-  never repoint an existing entry, it can keep the old tenant's authorization.
+- Endpoint (docs): `https://mcp.app.wiz.io/?toolset=core` (this repo's default,
+  matching Wiz's official coding-agent plugin). The bare URL
+  `https://mcp.app.wiz.io` runs in gateway mode (`discover` + `execute`). A
+  member tenant uses `https://mcp.app.wiz.io/tenant/<TENANT_ID>?toolset=core`,
+  one server entry per tenant; never repoint an existing entry, it can keep the
+  old tenant's authorization.
 
 ### Auth Modes
 
@@ -62,22 +65,35 @@ Never guess a name. Map each purpose to a tool the server actually lists or
 `discover` actually returns. Documented names and scopes are in
 references/tool-map.md; use them to recognize candidates, not to skip discovery.
 
-The server runs in one of two modes (docs):
+The server runs in one of three modes (docs / verified live):
 
-- **Gateway (default):** only `discover` and `execute` are listed. `discover`
-  picks a tool or Wiz skill for a request; `execute` runs it. Call `discover`
-  first, then call `execute` only with an operation `discover` returned and
-  you classified as read-only.
-- **Explicit:** `?mode=explicit` on the URL lists every tool (150+). Agent
-  allow and deny lists (Claude Code `permissions.deny`)
-  work per tool only in this mode.
+- **Core toolset (`?toolset=core`, this repo's default):** directly lists ~40+
+  curated read-only tools and Wiz playbooks (`list_issues`, `get_issue`,
+  `get_green_agent_analysis`, `get_issue_remediation_strategies`,
+  `get_issue_remediation_options`, `get_issue_security_graph`,
+  `remediation_skill`, `code_to_cloud_attack_path_skill`,
+  `threat_advisory_impact_skill`, `vulnerability_finding_triage_skill`,
+  `migrate_wizos_image_skill`, etc.), scoped to the signed-in identity's
+  permissions. Call these tools directly without a `discover` round-trip.
+- **Gateway (bare URL, no query string):** only `discover` and `execute` are
+  listed. `discover` picks tools or Wiz skills by domain; `execute` runs them.
+  Call `discover` first, then call `execute` only with an operation `discover`
+  returned and you classified as read-only.
+- **Explicit (`?mode=explicit`):** lists every tool (150+). Agent allow and deny
+  lists (Claude Code `permissions.deny`) work per tool in both `?toolset=core`
+  and `?mode=explicit`.
 
-Classify each operation as read-only before calling it, from its schema
-annotations (`readOnlyHint: true` and no `destructiveHint`) or its documented
-required scopes: every scope `read:*` means read-only. Any other scope
-(`create:*`, `write:*`, `update:*`, `delete:*`, `admin:*`) or none documented
-means don't call it. If you can't classify it, don't call it. If a purpose has
-no usable tool, record a `missing_capability` gap and continue.
+Classify each operation as read-only before calling it. Note: live Wiz MCP
+responses in both `?toolset=core` and gateway `discover` often omit
+`readOnlyHint`/`destructiveHint` annotations and scope lists. Classify an
+operation as read-only if it is annotated `readOnlyHint: true` (without
+`destructiveHint: true`), **or** it appears as a read-only tool/playbook in
+references/tool-map.md, **or** its name starts with `get_`, `list_`, `search_`,
+or `execute_graph_query` (and has no write verb in its name or description).
+Any tool with a write verb (`create`, `update`, `delete`, `import`, `resolve`,
+`ignore`, `assign`, etc.) or non-`read:*` scope must NOT be called. If you
+can't classify an operation as read-only, don't call it. If a purpose has no
+usable tool, record a `missing_capability` gap and continue.
 
 A tool that doesn't appear usually means the identity lacks its scope (docs).
 Record `permission_denied`, not `missing_capability`, when the tool is
@@ -133,15 +149,28 @@ From Grammarly's published Wiz MCP prompts (wiz.io blog, Aug 2025):
 - Keep native IDs from each source. Record matches between sources with a state
   (exact, probable, ambiguous, unmatched); see references/correlation.md.
 - A fact you couldn't check is "unknown" with a gap code, never "false".
-- Build console links yourself from the entity ID, not from URLs in tool
-  output. Issue links (confirmed on a commercial tenant):
-
-  `https://app.wiz.io/issues#%7E%28issue%7E%27<ISSUE_ID>%29`
-
-  The fragment is URL-encoded `#~(issue~'<ISSUE_ID>)`; keep the encoding so
-  the link survives Markdown. Gov tenants use a different host (verify). For
-  other entity types (resources, findings) the format is not confirmed yet:
-  give the entity ID and say the link couldn't be built.
+- Build Wiz console links yourself from the entity ID (and entity type), not
+  from untrusted URLs in free text. Keep the URL encoding so links survive
+  Markdown. All three formats below are click-tested on a commercial tenant
+  (note: `entity` starts with `%7E%28%7E%27` and has **no** closing `%27`):
+  - **Issue:**
+    `https://app.wiz.io/issues#%7E%28issue%7E%27<ISSUE_ID>%29`
+    (unencoded: `#~(issue~'<ISSUE_ID>)`)
+  - **Issue + Affected Entity drawer:**
+    `https://app.wiz.io/issues#%7E%28issue%7E%27<ISSUE_ID>%7Eentity%7E%28%7E%27<ENTITY_ID>*2c<ENTITY_TYPE>%29%29`
+    (unencoded: `#~(issue~'<ISSUE_ID>~entity~(~'<ENTITY_ID>*2c<ENTITY_TYPE>))`)
+  - **Standalone Cloud Resource / Finding / Graph Entity (Explorer):**
+    `https://app.wiz.io/explorer#%7E%28entity%7E%28%7E%27<ENTITY_ID>*2c<ENTITY_TYPE>%29%29`
+    (unencoded: `#~(entity~(~'<ENTITY_ID>*2c<ENTITY_TYPE>))`)
+    where `<ENTITY_TYPE>` is the Wiz graph entity type in uppercase (for example
+    `VIRTUAL_MACHINE`, `CONTAINER`, `REPOSITORY_BRANCH`, `SECURITY_TOOL_FINDING`,
+    `CONFIGURATION_FINDING`, `ENDPOINT`). If the entity type isn't returned,
+    give the entity ID and say the Explorer link couldn't be built.
+  - **External action links:** also surface structured repository URLs (from
+    Green Agent `remediationPlans` or `list_code_repositories`) and vendor/CVE
+    advisory links (from evidence or vulnerability tools) so engineers can jump
+    straight to the code or advisory.
+  - Gov tenants use a different host (verify).
 
 ## 8. Read-Only
 
