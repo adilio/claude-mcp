@@ -1,6 +1,6 @@
 ---
 name: wiz-threat-impact
-description: "Check whether this repository, what it deploys, and the Wiz tenant are affected by a newly disclosed threat: a Wiz Threat Center advisory, a supply-chain attack, a compromised or vulnerable package, or a specific CVE. Use when the user asks 'are we affected by ...', names an advisory (wiz-adv-YYYY-NNN), a campaign, a package compromise, or a CVE, or wants incident-response help. Do NOT use for general issue triage (use wiz-triage-issues) or fixing a repo's full backlog (use wiz-remediate or wiz-fix-findings)."
+description: "Check whether this repository, what it deploys, and the Wiz tenant are affected by a newly disclosed threat: a Wiz Threat Center advisory, a supply-chain attack, a compromised or vulnerable package, or a specific CVE. Use when the user asks 'are we affected by ...', names an advisory (wiz-adv-YYYY-NNN), a campaign, a package compromise, or a CVE, or wants incident-response help. Do NOT use for general issue triage (use wiz-triage-issues) or fixing a repo's full backlog (use wiz-remediate)."
 ---
 
 # Wiz Threat & CVE Impact
@@ -17,7 +17,7 @@ description: "Check whether this repository, what it deploys, and the Wiz tenant
      - With an advisory ID, call `threat_advisory_impact_skill` instead.
      - Without one, ask for the affected package and version range, then check dependency findings (`list_vulnerability_findings` with `vcs_repository_id` and `component_name`) and deployed packages (`list_sbom`).
      Say in one line which route you took.
-   - Lead with what affects this repository and what it deploys, include Wiz console links per `wiz-core` section 7, then summarize the rest of the tenant in a line or two.
+   - Lead with what affects this repository and what it deploys, include Wiz console links per `CLAUDE.md`, then summarize the rest of the tenant in a line or two.
 4. **Check the local checkout too:** search the repository's manifests, lockfiles, and Dockerfiles for the affected packages and versions, and give `path:line` for each hit. This also covers threats Wiz has no advisory for. The checkout reflects the current branch and Wiz reflects its last scan, so say when they differ.
 5. **Confirm before editing:** if the repository is affected, propose the fix (upgrade, pin, or remove the package) and wait for user confirmation before editing files or committing.
 

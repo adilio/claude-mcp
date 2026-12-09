@@ -1,6 +1,6 @@
 ---
 name: wiz-code-to-cloud
-description: "Trace this repository (or a cloud workload) to what runs in the cloud: container images, functions and infrastructure it builds, Dockerfile steps behind vulnerable image packages, internet exposure, workload identities and effective permissions, reachable sensitive data, blast radius, and code owners. Use when the user asks what the repo deploys, what's exposed to the internet in production, what an attacker could reach, how a production vulnerability maps back to code or a Dockerfile, or which code change closes a cloud risk. Do NOT use to edit files directly (use wiz-remediate or wiz-fix-findings)."
+description: "Trace this repository (or a cloud workload) to what runs in the cloud: container images, functions and infrastructure it builds, Dockerfile steps behind vulnerable image packages, internet exposure, workload identities and effective permissions, reachable sensitive data, blast radius, and code owners. Use when the user asks what the repo deploys, what's exposed to the internet in production, what an attacker could reach, how a production vulnerability maps back to code or a Dockerfile, or which code change closes a cloud risk. Do NOT use to edit files directly (use wiz-remediate)."
 ---
 
 # Wiz Code-to-Cloud & Exposure Analysis
@@ -9,7 +9,7 @@ description: "Trace this repository (or a cloud workload) to what runs in the cl
 
 When asked about **the current repository**, start from the repo (Steps 1–6). When asked about **internet exposure across the tenant** (not a specific repo), start at Step 3 using `list_issues`, `list_network_exposure`, and `list_cloud_resources` and follow Steps 3–4 for the highest-risk exposed workloads.
 
-Always include Wiz console links per `wiz-core` section 7 (note `entity` uses `%7E%28%7E%27` with no closing `%27`):
+Always include Wiz console links per `CLAUDE.md` (note `entity` uses `%7E%28%7E%27` with no closing `%27`):
 - **Issue:** `https://app.wiz.io/issues#%7E%28issue%7E%27<ISSUE_ID>%29`
 - **Resource / Entity (Explorer):** `https://app.wiz.io/explorer#%7E%28entity%7E%28%7E%27<ENTITY_ID>*2c<ENTITY_TYPE>%29%29`
 

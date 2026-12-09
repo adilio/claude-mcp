@@ -1,6 +1,6 @@
 ---
 name: wiz-verify-fix
-description: "Check whether a fix for a Wiz finding or issue worked: compare Wiz CLI policy results on the changed code or image before and after the fix, read Wiz's scan of the pull request, and check the original Wiz finding or issue after deployment. Use after fixing a Wiz finding (for example after wiz-remediate or wiz-fix-findings), or when the user asks 'did the fix work', 'verify the fix', or 'is the Wiz issue closed yet'. Do NOT use to find or fix issues."
+description: "Check whether a fix for a Wiz finding or issue worked: compare Wiz CLI policy results on the changed code or image before and after the fix, read Wiz's scan of the pull request, and check the original Wiz finding or issue after deployment. Use after fixing a Wiz finding (for example after wiz-remediate), or when the user asks 'did the fix work', 'verify the fix', or 'is the Wiz issue closed yet'. Do NOT use to find or fix issues."
 ---
 
 # Verify a Wiz Fix

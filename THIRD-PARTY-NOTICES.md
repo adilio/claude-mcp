@@ -12,7 +12,7 @@ The following skills in `.claude/skills/` are adapted for Claude Code from
 
 Modifications made for this workshop repository:
 - Removed Codex-specific metadata (`agents/openai.yaml`) and references to Codex Security handoff.
-- Added Claude Code workshop rules: Wiz console deep links (`wiz-core`), Windows Git Bash compatibility (`${TMPDIR:-/tmp}`), `--no-publish` defaults, and explicit confirmation before editing or committing.
+- Added Claude Code workshop rules (`CLAUDE.md`): click-tested Wiz console deep links, a local `wizcli` fallback in `wiz-remediate` for unconnected repos, Windows Git Bash compatibility (`${TMPDIR:-/tmp}`), `--no-publish` defaults, and explicit confirmation before editing or committing.
 
 You may obtain a copy of the Apache License, Version 2.0 at:
 https://www.apache.org/licenses/LICENSE-2.0

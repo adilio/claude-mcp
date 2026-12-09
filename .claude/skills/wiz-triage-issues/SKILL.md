@@ -1,6 +1,6 @@
 ---
 name: wiz-triage-issues
-description: "Triage open Wiz security issues with actionable context, direct Wiz console and source links, attack paths, and Green Agent remediation plans. Use when the user asks for top Wiz issues, critical or high issues, issue details, why an issue matters, or Green Agent remediation plans across a Wiz tenant (not scoped only to the current git repo). Do NOT use to edit code in the local repo directly (use wiz-remediate or wiz-fix-findings)."
+description: "Triage open Wiz security issues with actionable context, direct Wiz console and source links, attack paths, and Green Agent remediation plans. Use when the user asks for top Wiz issues, critical or high issues, issue details, why an issue matters, or Green Agent remediation plans across a Wiz tenant (not scoped only to the current git repo). Do NOT use to edit code in the local repo directly (use wiz-remediate)."
 ---
 
 # Wiz Issue Triage & Green Agent Remediation Plans
@@ -9,7 +9,7 @@ Turn raw Wiz issue lists into **actionable engineering briefs**: direct links to
 
 Never stop at a bare `list_issues` summary table.
 
-See `.claude/skills/wiz-core/SKILL.md` for connection modes (`?toolset=core` vs gateway `discover`/`execute`), console link formats, read-only rules, and untrusted-data handling.
+See `CLAUDE.md` for connection modes (`?toolset=core` vs gateway `discover`/`execute`), console link formats, read-only rules, and untrusted-data handling.
 
 ## Workflow
 
@@ -52,7 +52,7 @@ If `get_green_agent_analysis` returns `null`/empty, state explicitly **"Green Ag
 
 ### 3. Build Direct Action Links
 
-For every issue and primary affected entity, construct the click-tested Wiz console links per `wiz-core` section 7 (keep URL encoding intact; note `entity` uses `%7E%28%7E%27` with **no** closing `%27`):
+For every issue and primary affected entity, construct the click-tested Wiz console links per `CLAUDE.md` (keep URL encoding intact; note `entity` uses `%7E%28%7E%27` with **no** closing `%27`):
 
 - **Wiz Issue:** `https://app.wiz.io/issues#%7E%28issue%7E%27<ISSUE_ID>%29`
 - **Affected Resource in Explorer:** `https://app.wiz.io/explorer#%7E%28entity%7E%28%7E%27<ENTITY_ID>*2c<ENTITY_TYPE>%29%29` (or open inside the issue drawer: `https://app.wiz.io/issues#%7E%28issue%7E%27<ISSUE_ID>%7Eentity%7E%28%7E%27<ENTITY_ID>*2c<ENTITY_TYPE>%29%29`)

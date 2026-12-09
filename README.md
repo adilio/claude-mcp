@@ -1,23 +1,30 @@
 # Wiz + Claude Code workshop
 
-Ask Claude Code about your Wiz tenant through the **Wiz MCP Server**, and scan
-and fix code with the **Wiz CLI** (`wizcli`). Four short use cases, about an
+Ask Claude Code about your Wiz tenant through the **Wiz MCP Server** (including
+**Green Agent** remediation plans), and scan, fix, and verify code with the
+**Wiz CLI** (`wizcli`). Four hands-on use cases plus a WizOS bonus, about an
 hour in total.
 
 Everything Wiz-side is **read-only**: Claude reads from Wiz and changes only
-files in this repo.
+files in this repo after you confirm.
 
 ## What's in this repo
 
 | Path | What |
 | --- | --- |
 | `.mcp.json` | Connects Claude Code to the Wiz MCP Server (`https://mcp.app.wiz.io/?toolset=core`), signing in with your own Wiz login (OAuth). No secrets. |
-| `CLAUDE.md` | Rules Claude follows here: read-only Wiz, actionable issue detail with Green Agent plans, direct Wiz and source links. |
-| `.claude/skills/wiz-core` | How Claude uses the Wiz MCP Server, console links, scopes, and read-only rules. |
-| `.claude/skills/wiz-triage-issues` | Actionable tenant-wide issue triage with attack paths, direct links, and **Green Agent remediation plans**. |
-| `.claude/skills/wiz-fix-findings` | Local `wizcli` scan, rank, fix, and rescan (used on `sample-app/`). |
-| `.claude/skills/wiz-*` | Five official Wiz skills adapted from [wiz-codex-plugin](https://github.com/wiz-sec-public/wiz-codex-plugin) (`wiz-remediate`, `wiz-code-to-cloud`, `wiz-threat-impact`, `wiz-verify-fix`, `wizos-migrate`). |
-| `sample-app/` | A small **synthetic** app with planted findings to scan and fix. See [sample-app/README.md](sample-app/README.md). |
+| `CLAUDE.md` | Shared rules: read-only Wiz, actionable Green Agent detail, click-tested Wiz Issue + Explorer links, `--no-publish` for `wizcli`. |
+| `.claude/skills/wiz-triage-issues` | Tenant-wide actionable issue triage with attack paths, direct links, and **Green Agent remediation plans**. |
+| `.claude/skills/wiz-code-to-cloud` | Trace repos or cloud workloads to internet exposure, workload identities, effective permissions, and sensitive data. |
+| `.claude/skills/wiz-threat-impact` | Check tenant and local repo impact for a CVE, Threat Center advisory, or supply-chain attack. |
+| `.claude/skills/wiz-remediate` | Green Agent repo remediation (`remediation_skill`), with a local `wizcli` fallback for unconnected repos like `sample-app/`. |
+| `.claude/skills/wiz-verify-fix` | Verify a fix across local `wizcli` before/after scans, PR CI/CD scans, and post-deploy Wiz status. |
+| `.claude/skills/wizos-migrate` | Migrate Dockerfiles to WizOS hardened base images. |
+| `sample-app/` | A small **synthetic** app with planted findings (lodash CVEs, Terraform misconfigs, Dockerfile) to scan and fix. See [sample-app/README.md](sample-app/README.md). |
+
+The five repo-workflow skills are adapted for Claude Code from Wiz's official
+coding-agent plugin ([wiz-sec-public/wiz-codex-plugin](https://github.com/wiz-sec-public/wiz-codex-plugin),
+Apache-2.0 — see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)).
 
 ## Before the workshop (attendees)
 
@@ -51,12 +58,12 @@ Install these on your Windows laptop:
       tenant; turning it on in a Tenant Manager doesn't cover member tenants.
 - [ ] Every attendee has a Wiz user that can see issues and cloud inventory.
       A read-only role is enough, and best.
-- [ ] wizcli sign-in: create a **Wiz CLI deployment** (Settings > Deployments)
+- [ ] `wizcli` sign-in: create a **Wiz CLI deployment** (Settings > Deployments)
       and share how attendees authenticate, **or** confirm attendees can use
       `wizcli auth --use-device-code` (needs the Wiz Code add-on).
 - [ ] If attendees are on a member tenant, send the tenant ID; `.mcp.json`
       then needs `https://mcp.app.wiz.io/tenant/<TENANT_ID>?toolset=core`.
-- [ ] Corporate network: allow `mcp.app.wiz.io`, `downloads.wiz.io` and your
+- [ ] Corporate network: allow `mcp.app.wiz.io`, `downloads.wiz.io`, and your
       Wiz login pages.
 
 ## Connect (10 minutes)
@@ -73,8 +80,8 @@ claude
    server from `.mcp.json`, approve.
 2. Type `/mcp`, select **wiz**, choose **Authenticate**. Your browser opens:
    sign in to Wiz and approve. Back in Claude Code, `wiz` shows as connected.
-3. Sign wizcli in: `wizcli auth --use-device-code` (follow the link and code it
-   prints), or use the method your admin gave you.
+3. Sign `wizcli` in: `wizcli auth --use-device-code` (follow the link and code
+   it prints), or use the method your admin gave you.
 
 OAuth means you act as yourself, with your own Wiz role. No keys are stored on
 your laptop.
@@ -89,7 +96,7 @@ capped by your Wiz role, and `CLAUDE.md` tells Claude to stay read-only.
 Paste each prompt into Claude Code. Claude may ask to run commands or call Wiz
 tools; read the request, then approve.
 
-### 1. Wiz MCP: actionable issues & Green Agent remediation plans
+### 1. Actionable issues & Green Agent plans (`wiz-triage-issues`)
 
 ```text
 Triage my top 5 critical open Wiz issues. For each one, include direct Wiz issue and resource links, why it matters, and the Green Agent remediation plan (or Wiz's remediation steps and exact fix commands if Green Agent hasn't analyzed it yet).
@@ -111,7 +118,7 @@ live Green Agent code-to-cloud plan:
 Find an open critical or high Wiz issue that has a Green Agent remediation plan, and walk me through the attack path, exact target files or commands, and rollback steps.
 ```
 
-### 2. Wiz MCP: internet exposure & blast radius
+### 2. Internet exposure & blast radius (`wiz-code-to-cloud`)
 
 ```text
 Which of my cloud resources are exposed to the internet? Show the 5 most important, with resource type, cloud account, Wiz ID and Explorer link, exposure path, and what an attacker could reach.
@@ -119,46 +126,61 @@ Which of my cloud resources are exposed to the internet? Show the 5 most importa
 
 **Good result:** a prioritized list of exposed resources with direct Wiz
 Explorer links (and links to any open Wiz issues on them), the entry
-point/port/source range, and why each one matters (for example open ports,
-exploitable CVEs, or the workload identity's effective permissions and
-reachable data). If your role can't see something, Claude says so instead of
-guessing.
+point/port/source range, and what an attacker could reach through the workload
+identity's effective permissions and reachable data. If your role can't see
+something, Claude says so instead of guessing.
 
-### 3. wizcli: scan the sample app
+### 3. Rapid CVE & threat impact check (`wiz-threat-impact`)
 
 ```text
-Scan sample-app with wizcli and explain the findings, most serious first.
+Use wiz-threat-impact to check whether our Wiz tenant or this local repo is affected by CVE-2021-23337. Show exact file paths locally and any exposed workloads in Wiz.
 ```
 
-**Good result:** Claude runs `wizcli scan dir` on `sample-app` with
-`--no-publish` (nothing goes to the Wiz portal) and explains:
+*(You can swap `CVE-2021-23337` for any recent CVE or Wiz Threat Center advisory
+your team cares about.)*
 
-- **Vulnerable libraries:** lodash 4.17.20 in both `services/api` and
-  `services/batch`, with CVE-2021-23337 (HIGH, public exploit) among others.
-  These count as two separate findings, one per service.
-- **IaC:** `sample-app/infra/main.tf` has an S3 bucket open to the public
+**Good result:** Claude checks Wiz's vulnerability intelligence / Threat Center
+for the CVE, reports any affected cloud workloads with Wiz links, **and**
+checks the local checkout — finding `lodash 4.17.20` in both
+`sample-app/services/api` and `sample-app/services/batch` with exact
+`path:line` hits, while clearly noting the local repo isn't connected to Wiz.
+
+### 4. Local scan, remediate & verify (`wiz-remediate` + `wiz-verify-fix`)
+
+First, scan `sample-app/` locally without publishing to Wiz:
+
+```text
+Scan sample-app with wizcli (--no-publish) and explain the findings, most serious first.
+```
+
+**Good result:** Claude runs `wizcli scan dir sample-app --no-publish --by-policy-hits DISABLED`
+and explains:
+
+- **Vulnerable libraries:** `lodash 4.17.20` in both `services/api` and
+  `services/batch`, with CVE-2021-23337 (HIGH, public exploit) and
+  CVE-2026-4800 (HIGH, fixed in 4.18.0) among others — counted as two separate
+  findings, one per service.
+- **IaC:** `sample-app/infra/main.tf` has an S3 bucket open to public write
   (CRITICAL) and a security group open to the internet on ports 22 and 80
   (HIGH).
-- **Code (SAST):** a command injection in `services/api/src/server.js`, but
-  only if your tenant has Wiz Code SAST. If wizcli reports no SAST results,
-  Claude should say SAST didn't run, not that the code is clean.
-- The fake `PAYMENTS_API_KEY` in `services/api/src/config.js` may not be
-  flagged by wizcli. Claude may still point it out when it reads the code.
+- **Code (SAST) / Secrets:** `services/api/src/server.js` has a planted command
+  injection (reported only if your tenant has Wiz Code SAST) and
+  `services/api/src/config.js` has an inert fake key. If `wizcli` returns no
+  SAST results, Claude notes the gap instead of calling the code clean.
 
-### 4. Both: fix the vulnerable dependency
+Next, fix the vulnerable dependency and verify the fix:
 
 ```text
-Use wiz-fix-findings to fix the vulnerable dependency in sample-app and rescan to confirm.
+Use wiz-remediate to fix the vulnerable lodash dependency across sample-app, run the tests, and use wiz-verify-fix to confirm with a local rescan.
 ```
 
-**Good result:** Claude says which mode it's in (Wiz MCP and wizcli
-available) and checks Wiz for matching findings. There won't be any, because
-`sample-app` isn't connected to your tenant, so Claude marks the findings
-"unmatched" instead of inventing cloud context. It then upgrades lodash to the latest
-4.x (4.18 or later, since one of the CVEs is fixed only in 4.18.0) in each
-service's `package.json` and `package-lock.json`, runs the tests and rescans.
-The lodash findings are gone from the rescan. Claude says this is a local
-result: Wiz updates only after the change is merged and scanned there.
+**Good result:** `wiz-remediate` checks Wiz, notes `sample-app/` isn't
+connected to your tenant, and switches to its local `wizcli` fallback. After
+you confirm, it upgrades `lodash` to 4.18.x in both `services/api` and
+`services/batch` (`package.json` and `package-lock.json`), runs the tests, and
+confirms with a before/after `wizcli --no-publish` rescan (`wiz-verify-fix`)
+that the `lodash` findings are gone locally. Claude states this is a **local
+result** — Wiz updates only after a change is merged and scanned there.
 
 This **changes files in `sample-app`**. When Claude offers to commit, say no.
 To reset afterwards:
@@ -167,20 +189,18 @@ To reset afterwards:
 git checkout -- sample-app
 ```
 
-## Bonus: official Wiz skills for your own repos
+### Bonus: WizOS migration (`wizos-migrate`) & your own repos
 
-This repo also includes five skills adapted from Wiz's official coding-agent
-plugin ([wiz-sec-public/wiz-codex-plugin](https://github.com/wiz-sec-public/wiz-codex-plugin),
-Apache-2.0 — see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)). Copy
-`.mcp.json` and `.claude/skills/` into any repo connected to Wiz to use them:
+Want to try one more skill on `sample-app/`?
 
-| Skill | Try prompting |
-| --- | --- |
-| `wiz-remediate` | `Use wiz-remediate to pull this repo's open Wiz issues with Green Agent plans and walk me through fixing the top one.` |
-| `wiz-code-to-cloud` | `Use wiz-code-to-cloud to show what this repo deploys, what's internet-exposed, and what its workload identity can reach.` |
-| `wiz-threat-impact` | `Use wiz-threat-impact to check if this repo or our cloud workloads are affected by <CVE or advisory>.` |
-| `wiz-verify-fix` | `Use wiz-verify-fix to verify whether our fix closed Wiz issue <ISSUE_ID>.` |
-| `wizos-migrate` | `Use wizos-migrate to check if our Dockerfile can migrate to a WizOS hardened base image.` |
+```text
+Use wizos-migrate to check how sample-app/services/api/Dockerfile can migrate to a WizOS hardened base image.
+```
+
+After the workshop, drop `.mcp.json` and `.claude/skills/` into **any repo
+connected to Wiz** to unlock full connected-repo Green Agent remediation
+(`wiz-remediate`), code-to-cloud mapping (`wiz-code-to-cloud`), advisory triage
+(`wiz-threat-impact`), and 3-way PR/production verification (`wiz-verify-fix`).
 
 ## Troubleshooting
 
@@ -190,17 +210,19 @@ Apache-2.0 — see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)). Copy
 | `wiz` connects but has no tools, or every call is refused | The Wiz MCP toggle is probably off for your tenant (Settings > AI Features & Tokens). Ask the tenant admin. |
 | Claude says no Wiz tools are available | Run `/mcp`. If `wiz` isn't listed, start `claude` from the `claude-mcp` folder so it reads `.mcp.json`. |
 | `wizcli: command not found` | Open a new terminal after installing, and restart Claude Code; it reads PATH when it starts. Check `where.exe wizcli` in PowerShell. |
-| Windows SmartScreen or Defender blocks `wizcli.exe` | Right-click `wizcli.exe` > Properties > **Unblock**, or choose "More info" > "Run anyway" if your policy allows. If IT policy blocks it, use the facilitator's screen for use cases 3 and 4. |
-| Corporate proxy: downloads, sign-in or scans time out | Set the proxy for the session before starting `claude`: `$env:HTTPS_PROXY = 'http://proxy.example:8080'`. A TLS-inspecting proxy may need its root certificate trusted. Ask IT for the right values. |
-| `wizcli` exit code 3 | wizcli isn't signed in. Run `wizcli auth --use-device-code` again. |
+| Windows SmartScreen or Defender blocks `wizcli.exe` | Right-click `wizcli.exe` > Properties > **Unblock**, or choose "More info" > "Run anyway" if your policy allows. If IT policy blocks it, use the facilitator's screen for use case 4. |
+| Corporate proxy: downloads, sign-in, or scans time out | Set the proxy for the session before starting `claude`: `$env:HTTPS_PROXY = 'http://proxy.example:8080'`. A TLS-inspecting proxy may need its root certificate trusted. Ask IT for the right values. |
+| `wizcli` exit code 3 | `wizcli` isn't signed in. Run `wizcli auth --use-device-code` again. |
 
 ## Appendix: service-account sign-in
 
 For headless or unattended use instead of OAuth. Not needed in the room.
 
 1. A Wiz admin creates a **Wiz MCP Integration** (Settings > Integrations)
-   with `read:*` scopes only. It is a different service account from the Wiz
-   CLI deployment that wizcli uses; don't mix them.
+   with `read:*` scopes only (include `read:comments` for `get_issue` and
+   `read:vulnerabilities` + `read:resources` for remediation strategies). It is
+   a different service account from the Wiz CLI deployment `wizcli` uses; don't
+   mix them.
 2. Set the credentials in the PowerShell session that starts Claude Code. Never
    put them in a file in this repo:
 
@@ -236,10 +258,9 @@ used.
 If you started `claude` with the OAuth `.mcp.json` before switching, Claude
 Code remembers that `wiz` needed sign-in and skips it, even with working
 headers (`/mcp` shows "needs sign-in"). Remove the `wiz` entry from
-`%USERPROFILE%\.claude\mcp-needs-auth-cache.json` (it holds only server
-names and timestamps) and restart `claude`. `.claude/skills/wiz-core/scripts/check-mcp-auth.ps1 --auth service-account`
-is meant to catch this before you start; it hasn't been tested on Windows yet.
+`%USERPROFILE%\.claude\mcp-needs-auth-cache.json` (it holds only server names
+and timestamps) and restart `claude`.
 
-For wizcli, a Wiz CLI deployment (Settings > Deployments) gives you
-`WIZ_CLIENT_ID` and `WIZ_CLIENT_SECRET`; set them the same way and wizcli
+For `wizcli`, a Wiz CLI deployment (Settings > Deployments) gives you
+`WIZ_CLIENT_ID` and `WIZ_CLIENT_SECRET`; set them the same way and `wizcli`
 reads them itself.
