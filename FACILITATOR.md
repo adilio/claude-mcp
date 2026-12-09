@@ -9,8 +9,10 @@ Tenant:
 - [ ] Wiz MCP toggle is on (Settings > AI Features & Tokens) for the tenant
       attendees will use. If it's a member tenant, the Tenant Manager toggle
       doesn't cover it, and `.mcp.json` needs `/tenant/<TENANT_ID>`.
-- [ ] Every attendee has a Wiz user. Prefer a read-only role: with OAuth,
-      Claude acts with the user's full role.
+- [ ] Every attendee has a Wiz user with a **read-only role**. With OAuth,
+      Claude acts with the user's full role, and the consent screen requests
+      `create:penetration_test_findings` alongside `read:all` (Wiz asks for it
+      on every MCP sign-in). A read-only role makes that permission inert.
 - [ ] The tenant has at least five open critical issues and some
       internet-exposed resources, so use cases 1 and 2 show something.
       Run both prompts yourself on an attendee-level account.
@@ -38,8 +40,8 @@ Laptop (yours, and ideally one Windows test machine):
 | Time | Block | Notes |
 | --- | --- | --- |
 | 0:00 | Intro (5 min) | What MCP is, what wizcli is, why read-only. Show the repo tree: it's five things (`.mcp.json`, `CLAUDE.md`, two skills, `sample-app`). |
-| 0:05 | Connect (10 min) | Clone, `claude`, `/mcp`, browser sign-in, `wizcli auth`. Walk the room; this is where most problems show up. |
-| 0:15 | Use case 1: top issues (8 min) | Point out `discover` then `execute`, and that every issue has an ID and link. |
+| 0:05 | Connect (10 min) | Clone, `claude`, `/mcp`, browser sign-in, `wizcli auth`. Address the `create:penetration_test_findings` line on the consent screen before someone asks: Wiz requests it on every MCP sign-in, the role caps it, and Claude is told to stay read-only. Walk the room; this is where most problems show up. |
+| 0:15 | Use case 1: top issues (8 min) | Point out `discover` then `execute`, and that every issue has an ID and console link. |
 | 0:23 | Use case 2: exposure (8 min) | Ask attendees to follow one link into the console. |
 | 0:31 | Use case 3: wizcli scan (10 min) | `--no-publish`: scan stays local. Two lodash findings, one per service. IaC criticals. Explain SAST if missing. |
 | 0:41 | Use case 4: fix and rescan (12 min) | Claude asks before changing files and before committing: say no to the commit. Show `git diff`, then `git checkout -- sample-app`. |
@@ -71,6 +73,11 @@ verdict WARN_BY_POLICY:
 - The wizcli PowerShell install snippet in README.md hasn't been run on
   Windows. The download URL was checked (HTTP 200), but docs.wiz.io couldn't
   be read while preparing, so compare it with the Wiz CLI install page.
+
+- The issue-link pattern in `wiz-core` and `CLAUDE.md` comes from a real
+  console URL with its `?filters=` part removed. Click one generated link to
+  confirm it opens the issue. Links for resources and findings aren't
+  confirmed, so use case 2 may show IDs only.
 
 ## Fallback plan
 

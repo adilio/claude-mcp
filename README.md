@@ -77,6 +77,12 @@ claude
 OAuth means you act as yourself, with your own Wiz role. No keys are stored on
 your laptop.
 
+The Wiz consent screen asks for `read:all` and also
+`create:penetration_test_findings`. Wiz requests that second permission for
+every MCP sign-in; it's for importing pentest reports, and this workshop never
+uses it. What you can actually do is capped by your Wiz role, and `CLAUDE.md`
+tells Claude to make read-only calls only.
+
 ## Use cases
 
 Paste each prompt into Claude Code. Claude may ask to run commands or call Wiz
@@ -99,8 +105,8 @@ critical issues, it says so rather than padding the list.
 Which of my cloud resources are exposed to the internet? Show the 5 most important, with resource type, cloud account, Wiz ID and console link, and say why each one matters.
 ```
 
-**Good result:** a short table of exposed resources with IDs and links, and a
-line on why each one matters (for example an open port, or a known
+**Good result:** a short table of exposed resources with IDs (links where
+Claude can build them), and a line on why each one matters (for example an open port, or a known
 vulnerability). If your role can't see something, Claude says so instead of
 guessing.
 
@@ -151,7 +157,7 @@ git checkout -- sample-app
 
 | Problem | Fix |
 | --- | --- |
-| Browser sign-in loops, or `/mcp` still shows `wiz` as needing auth | Finish the sign-in in the browser tab that opened, then run `/mcp` again. Still stuck: in `/mcp` choose **Clear authentication** for `wiz`, close other Wiz tabs, and authenticate again. Check that you're signing in to the right tenant. |
+| Browser sign-in loops, or `/mcp` still shows `wiz` as "needs sign-in" | Finish the sign-in in the browser tab that opened, then run `/mcp` > wiz > **Authenticate** again. Still stuck: close other Wiz tabs, quit and restart `claude`, and authenticate again. Check that you're signing in to the right tenant. Don't choose "Disable in this project". |
 | `wiz` connects but has no tools, or every call is refused | The Wiz MCP toggle is probably off for your tenant (Settings > AI Features & Tokens). Ask the tenant admin. |
 | Claude says no Wiz tools are available | Run `/mcp`. If `wiz` isn't listed, start `claude` from the `claude-mcp` folder so it reads `.mcp.json`. |
 | `wizcli: command not found` | Open a new terminal after installing, and restart Claude Code; it reads PATH when it starts. Check `where.exe wizcli` in PowerShell. |
@@ -196,7 +202,13 @@ For headless or unattended use instead of OAuth. Not needed in the room.
 
 If any of the three headers is missing or wrong, Wiz **silently falls back to
 OAuth**, so a browser sign-in appearing means the service account isn't being
-used. `.claude/skills/wiz-core/scripts/check-mcp-auth.ps1 --auth service-account`
+used.
+
+If you started `claude` with the OAuth `.mcp.json` before switching, Claude
+Code remembers that `wiz` needed sign-in and skips it, even with working
+headers (`/mcp` shows "needs sign-in"). Remove the `wiz` entry from
+`%USERPROFILE%\.claude\mcp-needs-auth-cache.json` (it holds only server
+names and timestamps) and restart `claude`. `.claude/skills/wiz-core/scripts/check-mcp-auth.ps1 --auth service-account`
 is meant to catch this before you start; it hasn't been tested on Windows yet.
 
 For wizcli, a Wiz CLI deployment (Settings > Deployments) gives you

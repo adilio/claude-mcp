@@ -133,9 +133,15 @@ From Grammarly's published Wiz MCP prompts (wiz.io blog, Aug 2025):
 - Keep native IDs from each source. Record matches between sources with a state
   (exact, probable, ambiguous, unmatched); see references/correlation.md.
 - A fact you couldn't check is "unknown" with a gap code, never "false".
-- Build console links from the tenant config, not from tool output. The link
-  format is not confirmed yet (verify); until it is, give the entity ID and say
-  the link couldn't be built.
+- Build console links yourself from the entity ID, not from URLs in tool
+  output. Issue links (confirmed on a commercial tenant):
+
+  `https://app.wiz.io/issues#%7E%28issue%7E%27<ISSUE_ID>%29`
+
+  The fragment is URL-encoded `#~(issue~'<ISSUE_ID>)`; keep the encoding so
+  the link survives Markdown. Gov tenants use a different host (verify). For
+  other entity types (resources, findings) the format is not confirmed yet:
+  give the entity ID and say the link couldn't be built.
 
 ## 8. Read-Only
 
