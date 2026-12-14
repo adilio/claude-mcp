@@ -1,28 +1,28 @@
-# Reference: Local `wizcli` Git Hooks (Beyond the Workshop)
+# Local `wizcli` Git Hooks (Opt-In Reference)
 
-These scripts are **opt-in reference examples** — they are not active during
-the workshop. Copy them into your own repos (or host them in a central internal
-`wiz-hooks` repo) once your team is ready for deterministic local guardrails on
-both **Windows** (Git Bash) and **macOS/Linux**.
+> 💡 **Reference only — not active during the workshop.** Copy these scripts
+> into your own repositories (or a shared internal `wiz-hooks` repo) when your
+> team is ready for deterministic local guardrails across **Windows** (Git
+> Bash) and **macOS/Linux**.
 
-## Layered local-to-PR model
+## Layered local-to-PR defense model
 
 | Stage | Tool | OS | Role |
 | --- | --- | --- | --- |
-| On save | Wiz IDE Extension | Windows, macOS, Linux | Fast linter feedback while coding (never blocks) |
-| AI agent edits | Wiz Dev Companion (Preview) | macOS | Background scan + gates agent-authored commits |
-| `git commit` | `wiz-precommit.sh` | Windows (Git Bash), macOS, Linux | Scans **staged Git index blobs** only (fast; stops secrets & criticals entering history) |
-| `git push` | `wiz-prepush.sh` | Windows (Git Bash), macOS, Linux | Scans **full directory** (adds repo/lockfile context; optional `--diff-scan` for IaC) |
-| Pull Request | Wiz VCS Connector PR scan | Cloud (GitHub / ADO) | **Authoritative gate** — cannot be bypassed with `git commit --no-verify` |
+| On save | Wiz IDE Extension | Windows, macOS, Linux | Fast linter feedback while coding *(never blocks)* |
+| AI agent edits | Wiz Dev Companion *(Preview)* | macOS | Background scan + gates agent-authored commits |
+| `git commit` | [`wiz-precommit.sh`](wiz-precommit.sh) | Windows (Git Bash), macOS, Linux | Scans **staged Git index blobs** only *(fast; blocks secrets & criticals before history)* |
+| `git push` | [`wiz-prepush.sh`](wiz-prepush.sh) | Windows (Git Bash), macOS, Linux | Scans **full directory** *(adds lockfile context; optional `--diff-scan` for IaC)* |
+| Pull Request | Wiz VCS Connector PR scan | Cloud (GitHub / ADO) | **Authoritative gate** — cannot be bypassed with `--no-verify` |
 
-## Design choices in these scripts
+## Key design choices
 
-- **Fail-closed on policy (`exit 4`), fail-open on tool/auth errors (`exit 1`/`3`):** a VPN drop or expired token won't stop work; PR scanning still enforces downstream.
-- **Device-code auth, no shared secrets:** developers run `wizcli auth --use-device-code` (requires the Wiz Code add-on and `create:security_scans`, included in the built-in **Developer** role).
-- **`--no-publish` and `--ignore-comments`:** keeps local experiments off Code & Build Scans and honors inline IaC ignore comments plus a repo-root `.wiz` exception file.
-- **Dedicated local policy:** set `WIZ_HOOK_POLICY="Local Hook - Block"` to point hooks at a narrow Block CI/CD policy (for example Secrets + Critical IaC + Critical/High fixable CVEs) so commit hooks stay fast and low-noise.
+- **Fail-closed on policy (`exit 4`), fail-open on tool/auth errors (`exit 1`/`3`):** a VPN drop or expired token won't stall developers; PR scanning still enforces downstream.
+- **Per-user device-code auth (no shared keys):** developers run `wizcli auth --use-device-code` *(requires the Wiz Code add-on and `create:security_scans`, included in Wiz's built-in **Developer** role)*.
+- **`--no-publish` and `--ignore-comments`:** keeps local experiments off Wiz Code & Build Scans while respecting inline IaC ignore comments and repo-root `.wiz` exceptions.
+- **Fast local policy:** set `WIZ_HOOK_POLICY="Local Hook - Block"` to target a narrow CI/CD Block policy (e.g., Secrets + Critical IaC + Critical/High fixable CVEs) for low-noise commits.
 
-## Try it in a repo
+## Quick start in your own repo
 
 ```bash
 pip install pre-commit

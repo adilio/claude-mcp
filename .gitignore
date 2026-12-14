@@ -12,6 +12,9 @@ scan-results/
 # sample-app dependencies, if you run its tests
 node_modules/
 
+# Built Copilot Cowork plugin packages
+*-cowork.zip
+
 # Personal Claude Code settings
 .claude/settings.local.json
 

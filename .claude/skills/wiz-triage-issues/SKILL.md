@@ -60,31 +60,47 @@ For every issue and primary affected entity, construct the click-tested Wiz cons
 
 ## Output Format
 
-Start with a **one-line scope note** (filters + total count) and a **compact priority summary table** (`#`, Issue, Severity, Resource / Cloud, Green Agent Status, Wiz Issue Link).
+Follow the visual formatting standard in `CLAUDE.md` (color-coded severity/status badges, compact terminal-friendly tables, blockquote callouts, `---` dividers, and syntax-highlighted code blocks).
 
-Then output an **actionable card for each issue**:
+Start with a **blockquote scope header** and a **compact priority summary table** (keep cell text short so rows stay readable in a 100-column terminal):
 
 ```markdown
-### <N>. <Issue Name> (`<SEVERITY>`)
+> **Scope:** Open `🔴 CRITICAL` issues · **Showing N of M** · Sorted by exploitability
 
-- **Wiz Issue:** `<ISSUE_ID>` — [Open Issue in Wiz](https://app.wiz.io/issues#%7E%28issue%7E%27<ISSUE_ID>%29)
-- **Affected Resource:** `<Name>` (`<ENTITY_TYPE>`, `<Cloud / Account / Region>`) — [Open in Wiz Explorer](https://app.wiz.io/explorer#%7E%28entity%7E%28%7E%27<ENTITY_ID>*2c<ENTITY_TYPE>%29%29)
-- **Direct Code / Advisory Links:** [repo or advisory links, if present; omit if none]
-- **Owner / Ticket:** `<Assignee or suggested owner>` | `<Existing ticket or "none">`
-
-**Why it matters & attack path:**
-<2–4 tight sentences or bullets: toxic combination, internet exposure, exact CVEs with exploit/KEV/EPSS or Red Agent finding, and blast radius.>
-
-**Green Agent Remediation Plan** *(or **Wiz Remediation Plan (Green Agent unavailable)**)*:
-- **Verdict:** `<REMEDIATE / IGNORE>` (Recommended severity: `<SEVERITY>`) — `<one-line reasoning>`
-- **Recommended Strategy (`<FIX / MITIGATE / CONTAIN>`):** `<Plan title>`
-  1. **Action:** `<Exact target repo/file:lines, package upgrade command, or cloud config change>`
-  2. **Deploy & Verify:** `<Build/deploy step and how to confirm the fix took effect>`
-  3. **Rollback:** `<How to safely revert if needed>`
-- **Alternative plans:** `<One-line note on any secondary plans, if present>`
+| # | Sev | Issue | Resource (Cloud) | Plan | Link |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 🔴 CRIT | `<Short issue title>` | `<resource>` (`<AWS/Azure/GCP>`) | 🤖 Green Agent | [Open](https://app.wiz.io/issues#%7E%28issue%7E%27<ISSUE_ID>%29) |
 ```
 
-End with a short **What couldn't be checked (Gaps)** section listing any missing scopes, unavailable tools, or issues without Green Agent analysis. If none, omit it.
+Then output an **actionable card for each issue**, separated by `---`:
+
+```markdown
+---
+
+### <N>. 🔴 CRITICAL — <Issue Name>
+
+> **Verdict:** `🤖 REMEDIATE` (Recommended: `<SEVERITY>`) · **Owner:** `<Assignee or suggested owner>` · **Ticket:** `<Ticket or None>`  
+> **Links:** [Wiz Issue](https://app.wiz.io/issues#%7E%28issue%7E%27<ISSUE_ID>%29) · [Wiz Explorer](https://app.wiz.io/explorer#%7E%28entity%7E%28%7E%27<ENTITY_ID>*2c<ENTITY_TYPE>%29%29) · [Repo / Advisory](<url-if-present>)
+
+**Attack path:**
+```text
+🌐 <Entry point / exposure> ──▶ 📦 <Workload / Resource> (<Cloud / Region>) ──▶ 🔑 <Identity / Permission> ──▶ 🗄️ <Blast radius / Data>
+```
+
+- **Why it matters:** `<1–2 tight sentences: toxic combination, exact CVEs with exploit/KEV/EPSS or Red Agent finding.>`
+- **Recommended plan (`<FIX / MITIGATE / CONTAIN>`):** `<Plan title>` *(or note `📋 Wiz Remediation Plan — Green Agent unavailable`)*
+  ```bash
+  # Exact fix command, manifest change, or cloud config step from Wiz
+  ```
+- **Target:** `<Exact repo, file:line, or cloud resource>`
+- **Deploy & verify:** `<Build/deploy step and how to confirm the fix took effect>`
+- **Rollback:** `<How to safely revert if needed>`
+- **Alternatives:** `<One-line note on secondary plans, if any; omit if none>`
+```
+
+End with a concise footer:
+- `> ⚠️ **Gaps:** <missing scopes, unavailable tools, or issues without Green Agent analysis>` *(omit if none)*
+- `> 👉 **Next step:** <one concrete follow-up, e.g., digging into blast radius with wiz-code-to-cloud or remediating a specific issue>`
 
 ## Guardrails
 

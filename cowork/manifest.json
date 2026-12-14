@@ -1,0 +1,45 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.29/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.29",
+  "version": "1.0.0",
+  "id": "8965659f-8d72-41f6-9f2d-acc419026914",
+  "developer": {
+    "name": "Wiz Workshop",
+    "websiteUrl": "",
+    "privacyUrl": "",
+    "termsOfUseUrl": ""
+  },
+  "name": {
+    "short": "Wiz Security",
+    "full": "Wiz Security Skills for Copilot Cowork"
+  },
+  "description": {
+    "short": "Read-only Wiz triage, exposure, threats, and Green Agent plans in Cowork",
+    "full": "Connects Microsoft 365 Copilot Cowork to the Remote Wiz MCP Server (?toolset=core, read-only) and bundles six Wiz security skills: issue triage with Green Agent remediation plans, code-to-cloud exposure and blast radius analysis, CVE and Threat Center impact checks, connected-repo remediation planning, CI/CD and post-deploy fix verification, and WizOS migration guidance. Each user signs in to Wiz with their own OAuth account."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#0254EC",
+  "agentSkills": [
+    { "folder": "./skills/wiz-triage-issues" },
+    { "folder": "./skills/wiz-code-to-cloud" },
+    { "folder": "./skills/wiz-threat-impact" },
+    { "folder": "./skills/wiz-remediate" },
+    { "folder": "./skills/wiz-verify-fix" },
+    { "folder": "./skills/wizos-migrate" }
+  ],
+  "agentConnectors": [
+    {
+      "id": "wiz",
+      "displayName": "Wiz MCP",
+      "description": "Read-only Remote Wiz MCP Server (?toolset=core) for your Wiz tenant",
+      "toolSource": {
+        "remoteMcpServer": {
+          "mcpServerUrl": "https://mcp.app.wiz.io/?toolset=core"
+        }
+      }
+    }
+  ]
+}

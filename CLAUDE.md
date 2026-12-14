@@ -15,6 +15,12 @@ live in `.claude/skills/`:
 `sample-app/` is a synthetic app with planted findings. It's safe to change;
 `git checkout -- sample-app` resets it.
 
+`cowork/build_plugin.py` packages all six skills and the `## Rules for every
+Wiz task` list below into a Microsoft 365 Copilot Cowork plugin (`.zip`,
+Unified App Manifest `v1.29`) using the same read-only `?toolset=core` Wiz MCP
+connector (see `cowork/README.md`). Keep the `## Rules for every Wiz task`
+heading and numbered list intact so Cowork builds stay in sync.
+
 ## Rules for every Wiz task
 
 1. **Wiz is read-only.** Never call a Wiz write tool and never say a change was
@@ -49,3 +55,18 @@ live in `.claude/skills/`:
 7. **Always run `wizcli` with `--no-publish --by-policy-hits DISABLED`** so
    workshop scans stay off the Wiz portal and report all findings (exit code 4
    means policy failure with normal findings; exit code 3 means not signed in).
+8. **Make terminal output clean, color-coded, and scannable.** Keep responses
+   concise and structured for an 80–120 column terminal (never raw ANSI escape
+   codes in Markdown prose):
+   - **Severity & status badges:** `🔴 CRITICAL`, `🟠 HIGH`, `🟡 MEDIUM`,
+     `🔵 LOW`, `⚪ INFO`, `✅ Pass/Fixed`, `⚠️ Gap/Action`, `❌ Failed/Vulnerable`,
+     `⏭️ Skipped`, `🤖 Green Agent`.
+   - **Lead with a compact summary table** (4–6 short columns so rows don't
+     wrap awkwardly), then separate detailed cards with `---`.
+   - **Use blockquotes (`>`)** for 1–2 line verdicts/callouts, **visual flow
+     chains** for attack paths (`🌐 Internet ──▶ 📦 Workload ──▶ 🔑 Identity ──▶ 🗄️ Data`),
+     short bold-labeled bullets (never long prose paragraphs), and
+     **language-tagged code blocks** (`bash`, `diff`, `hcl`, `dockerfile`) for
+     terminal syntax highlighting.
+   - **Close with clear footers:** `> ⚠️ **Gaps:** ...` (only when gaps exist)
+     and `> 👉 **Next step:** ...` with one concrete follow-up prompt.
