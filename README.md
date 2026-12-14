@@ -1,8 +1,9 @@
-# Wiz + Claude Code (and Copilot Cowork) Workshop
+# Wiz + Claude Code Workshop
 
-Ask **Claude Code** (or **Microsoft 365 Copilot Cowork**) about your live Wiz
-tenant through the **Wiz MCP Server** (including **Green Agent** remediation
-plans), and scan, fix, and verify local code with the **Wiz CLI** (`wizcli`).
+Ask **Claude Code** about your live Wiz tenant through the **Wiz MCP Server**
+(including **Green Agent** remediation plans), and scan, fix, and verify local
+code with the **Wiz CLI** (`wizcli`). Four hands-on labs plus a WizOS bonus,
+about an hour in total.
 
 > 🔒 **Read-only on Wiz:** `.mcp.json` connects to `https://mcp.app.wiz.io/?toolset=core`
 > (read-only tools only, zero write tools). Claude reads from Wiz and only edits
@@ -13,8 +14,8 @@ plans), and scan, fix, and verify local code with the **Wiz CLI** (`wizcli`).
 [Prerequisites](#before-the-workshop-attendees) ·
 [Connect](#connect-10-minutes) ·
 [Hands-On Labs](#hands-on-labs-about-45-minutes) ·
-[Copilot Cowork](#microsoft-365-copilot-cowork) ·
-[Troubleshooting](#troubleshooting)
+[Troubleshooting](#troubleshooting) ·
+[Appendices](#appendix-a--local-wizcli-git-hooks-reference)
 
 ---
 
@@ -25,7 +26,6 @@ plans), and scan, fix, and verify local code with the **Wiz CLI** (`wizcli`).
 | **Wiz MCP Server** (`.mcp.json`) | `/mcp` inside Claude Code | Connects to `https://mcp.app.wiz.io/?toolset=core` (~40 read-only Wiz tools) via your own Wiz OAuth login. |
 | **6 Wiz Skills** (`.claude/skills/`) | Plain English prompts or `/wiz-...` | Guided workflows that call the right Wiz MCP tools (and `wizcli` locally) and format color-coded cards with direct Wiz links. |
 | **Wiz CLI** (`wizcli`) | Run automatically by Claude (with `--no-publish`) | Scans local code in `sample-app/` before/after fixes without publishing results to the Wiz portal. |
-| **Copilot Cowork** (`cowork/`) | `cowork/build_plugin.py` | Packages the same 6 skills + read-only Wiz MCP connector into a `.zip` plugin for Microsoft 365 Copilot Cowork. |
 
 ### What's in this repo
 
@@ -40,7 +40,7 @@ plans), and scan, fix, and verify local code with the **Wiz CLI** (`wizcli`).
 | [`.claude/skills/wiz-verify-fix`](.claude/skills/wiz-verify-fix/SKILL.md) | **Lab 4 (verify):** 3-way verification scorecard across local `wizcli`, PR CI/CD scans, and post-deploy Wiz status. |
 | [`.claude/skills/wizos-migrate`](.claude/skills/wizos-migrate/SKILL.md) | **Bonus:** Migrate Dockerfiles to WizOS hardened base images. |
 | [`sample-app/`](sample-app/README.md) | Synthetic app with planted findings (`lodash` CVEs, Terraform misconfigs, Dockerfile) to scan and fix safely. |
-| [`cowork/`](cowork/README.md) | Microsoft 365 Copilot Cowork plugin packager (`Unified App Manifest v1.29`) + offline test suite (`tests/cowork-plugin.sh`). |
+| [`cowork/`](cowork/README.md) | *(Experimental)* Microsoft 365 Copilot Cowork plugin packager (`Unified App Manifest v1.29`) + offline test suite (`tests/cowork-plugin.sh`). |
 | [`examples/git-hooks/`](examples/git-hooks/README.md) | Opt-in reference `wizcli` `pre-commit` / `pre-push` hook scripts for teams after the workshop. |
 
 *(The five repo-workflow skills are adapted from Wiz's official coding-agent
@@ -207,38 +207,6 @@ connected to Wiz** to unlock full connected-repo Green Agent remediation
 
 ---
 
-## Microsoft 365 Copilot Cowork
-
-Want to run the Wiz MCP workflows inside **Microsoft 365 Copilot Cowork**
-(no local repo or `wizcli` required)? Build the ready-to-upload plugin `.zip`
-using Python 3.8+ (standard library only):
-
-```powershell
-# Windows (PowerShell)
-python cowork\build_plugin.py `
-  --privacy-url https://contoso.example/privacy `
-  --terms-url https://contoso.example/terms
-```
-
-```bash
-# macOS / Linux
-python3 cowork/build_plugin.py \
-  --privacy-url https://contoso.example/privacy \
-  --terms-url https://contoso.example/terms
-```
-
-This builds `wiz-claude-mcp-cowork.zip` using the **Microsoft Teams Unified App
-Manifest `v1.29`**, the read-only `wiz` MCP connector (`?toolset=core`, OAuth via
-Dynamic Client Registration or `--oauth-reference-id`), and all six Wiz skills
-enriched with `CLAUDE.md` rules and Cowork runtime notes. Upload it via
-**Cowork > Plugins > Add > Upload** (personal testing) or the **Microsoft 365
-admin center** (org-wide).
-
-See [cowork/README.md](cowork/README.md) for the full Cowork skill matrix,
-member-tenant & `OAuthPluginVault` options, and Cowork-ready prompts.
-
----
-
 ## Troubleshooting
 
 | Problem | Fix |
@@ -266,7 +234,37 @@ scanning as the authoritative gate). See
 
 ---
 
-## Appendix B · Service-account sign-in (headless / automation)
+## Appendix B · Microsoft 365 Copilot Cowork (Experimental)
+
+> 🧪 **Experimental:** Not part of the workshop and not yet live-uploaded to a
+> Microsoft 365 Copilot Cowork tenant. Package output is schema-validated
+> against Microsoft Teams Unified App Manifest `v1.29` and covered by offline
+> tests (`tests/cowork-plugin.sh`).
+
+If you want to experiment with running these same six Wiz MCP skills inside
+Microsoft 365 Copilot Cowork (without a local repo or `wizcli`), build the
+`.zip` package using Python 3.8+ (standard library only):
+
+```powershell
+# Windows (PowerShell)
+python cowork\build_plugin.py `
+  --privacy-url https://contoso.example/privacy `
+  --terms-url https://contoso.example/terms
+```
+
+```bash
+# macOS / Linux
+python3 cowork/build_plugin.py \
+  --privacy-url https://contoso.example/privacy \
+  --terms-url https://contoso.example/terms
+```
+
+See [cowork/README.md](cowork/README.md) for the full Cowork skill matrix,
+DCR vs. `OAuthPluginVault` auth options, upload steps, and sample prompts.
+
+---
+
+## Appendix C · Service-account sign-in (headless / automation)
 
 For headless or unattended runs instead of OAuth *(not needed for attendees)*.
 

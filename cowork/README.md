@@ -1,9 +1,14 @@
-# Microsoft 365 Copilot Cowork Plugin
+# Microsoft 365 Copilot Cowork Plugin (Experimental)
 
+> 🧪 **Experimental:** Schema-validated against Microsoft Teams Unified App
+> Manifest `v1.29` and verified by offline tests (`tests/cowork-plugin.sh`),
+> but not yet live-uploaded or tested inside a Microsoft 365 Copilot Cowork
+> tenant.
+>
 > 🔒 **Read-only on Wiz · Zero secrets in the `.zip`:** Bundles the read-only
 > `wiz` MCP connector (`https://mcp.app.wiz.io/?toolset=core`) and all six Wiz
 > skills (with `CLAUDE.md` rules and color-coded formatting) into a standard
-> Microsoft 365 app package (**Unified App Manifest `v1.29`**).
+> Microsoft 365 app package.
 
 Microsoft 365 Copilot Cowork doesn't read local repository files (`.mcp.json`,
 `CLAUDE.md`, or `.claude/skills/`). Instead, it loads **plugins** (`.zip`)

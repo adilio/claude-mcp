@@ -15,11 +15,12 @@ live in `.claude/skills/`:
 `sample-app/` is a synthetic app with planted findings. It's safe to change;
 `git checkout -- sample-app` resets it.
 
-`cowork/build_plugin.py` packages all six skills and the `## Rules for every
-Wiz task` list below into a Microsoft 365 Copilot Cowork plugin (`.zip`,
-Unified App Manifest `v1.29`) using the same read-only `?toolset=core` Wiz MCP
-connector (see `cowork/README.md`). Keep the `## Rules for every Wiz task`
-heading and numbered list intact so Cowork builds stay in sync.
+`cowork/build_plugin.py` *(experimental)* packages all six skills and the
+`## Rules for every Wiz task` list below into a Microsoft 365 Copilot Cowork
+plugin (`.zip`, Unified App Manifest `v1.29`) using the same read-only
+`?toolset=core` Wiz MCP connector (see `cowork/README.md`). Keep the
+`## Rules for every Wiz task` heading and numbered list intact so Cowork builds
+stay in sync.
 
 ## Rules for every Wiz task
 
